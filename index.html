@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111827" />
+    <title>RIR 训练记录</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">RIR Tracker</p>
+          <h1 id="pageTitle">今天训练</h1>
+        </div>
+        <button class="icon-button" id="exportButton" title="导出数据" aria-label="导出数据">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+        </button>
+      </header>
+
+      <main>
+        <section class="view active" id="todayView" aria-labelledby="todayTab">
+          <div class="summary-grid" id="dashboardCards"></div>
+
+          <form class="panel workout-form" id="workoutForm">
+            <div class="field-row">
+              <label>
+                <span>训练名称</span>
+                <input id="workoutName" type="text" placeholder="例如 Push / 胸肩三头" autocomplete="off" />
+              </label>
+              <label>
+                <span>日期</span>
+                <input id="workoutDate" type="date" />
+              </label>
+            </div>
+
+            <div class="rest-timer" aria-live="polite">
+              <div>
+                <span>休息计时</span>
+                <strong id="timerDisplay">00:00</strong>
+              </div>
+              <div class="timer-actions">
+                <button class="ghost-button timer-preset" type="button" data-seconds="90">90s</button>
+                <button class="ghost-button timer-preset" type="button" data-seconds="120">120s</button>
+                <button class="ghost-button timer-preset" type="button" data-seconds="180">180s</button>
+                <button class="icon-button" id="stopTimerButton" type="button" title="停止计时" aria-label="停止计时">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" /></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="exercise-list" id="exerciseList"></div>
+
+            <div class="action-row">
+              <button class="secondary-button" type="button" id="addExerciseButton">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                添加动作
+              </button>
+              <button class="primary-button" type="submit">保存训练</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="view" id="historyView" aria-labelledby="historyTab">
+          <div class="history-list" id="historyList"></div>
+        </section>
+
+        <section class="view" id="exercisesView" aria-labelledby="exercisesTab">
+          <div class="panel compact-panel">
+            <label>
+              <span>选择动作</span>
+              <select id="exerciseSelect"></select>
+            </label>
+          </div>
+          <div class="analysis-grid" id="exerciseStats"></div>
+          <div class="panel chart-panel">
+            <div class="panel-title">
+              <h2>估算 1RM 趋势</h2>
+              <span id="chartHint"></span>
+            </div>
+            <canvas id="trendCanvas" width="720" height="360"></canvas>
+          </div>
+          <div class="set-table-wrap" id="exerciseSetTable"></div>
+        </section>
+
+        <section class="view" id="settingsView" aria-labelledby="settingsTab">
+          <div class="panel">
+            <h2>数据管理</h2>
+            <p class="muted">数据保存在当前浏览器。导出文件后，可以长期备份你的训练记录。</p>
+            <div class="settings-actions">
+              <button class="secondary-button" type="button" id="seedButton">加入示例数据</button>
+              <button class="danger-button" type="button" id="clearButton">清空本机数据</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-button active" id="todayTab" data-view="todayView">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" /></svg>
+          今天
+        </button>
+        <button class="nav-button" id="historyTab" data-view="historyView">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v4M16 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /></svg>
+          历史
+        </button>
+        <button class="nav-button" id="exercisesTab" data-view="exercisesView">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V7M18 17V7M3 12h18M8 9v6M16 9v6" /></svg>
+          动作
+        </button>
+        <button class="nav-button" id="settingsTab" data-view="settingsView">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5z" /><path d="M19.4 15a1.8 1.8 0 0 0 .36 1.98l.05.05a2.1 2.1 0 0 1-2.97 2.97l-.05-.05a1.8 1.8 0 0 0-1.98-.36 1.8 1.8 0 0 0-1.1 1.65V21a2.1 2.1 0 0 1-4.2 0v-.08a1.8 1.8 0 0 0-1.1-1.65 1.8 1.8 0 0 0-1.98.36l-.05.05a2.1 2.1 0 1 1-2.97-2.97l.05-.05A1.8 1.8 0 0 0 4.6 15a1.8 1.8 0 0 0-1.65-1.1H2.9a2.1 2.1 0 0 1 0-4.2h.08A1.8 1.8 0 0 0 4.6 8a1.8 1.8 0 0 0-.36-1.98l-.05-.05A2.1 2.1 0 1 1 7.16 3l.05.05a1.8 1.8 0 0 0 1.98.36A1.8 1.8 0 0 0 10.3 1.8V1.7a2.1 2.1 0 0 1 4.2 0v.08a1.8 1.8 0 0 0 1.1 1.65 1.8 1.8 0 0 0 1.98-.36l.05-.05a2.1 2.1 0 1 1 2.97 2.97l-.05.05A1.8 1.8 0 0 0 19.4 8a1.8 1.8 0 0 0 1.65 1.1h.05a2.1 2.1 0 0 1 0 4.2h-.08A1.8 1.8 0 0 0 19.4 15z" /></svg>
+          设置
+        </button>
+      </nav>
+    </div>
+
+    <template id="exerciseTemplate">
+      <article class="exercise-card">
+        <div class="exercise-head">
+          <label>
+            <span>动作</span>
+            <input class="exercise-name" type="text" placeholder="卧推 / 深蹲 / 划船" list="exerciseNames" autocomplete="off" />
+          </label>
+          <button class="icon-button remove-exercise" type="button" title="删除动作" aria-label="删除动作">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div class="sets"></div>
+        <div class="action-row tight">
+          <button class="secondary-button add-set" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            添加组
+          </button>
+          <button class="ghost-button copy-last-set" type="button">复制上一组</button>
+        </div>
+      </article>
+    </template>
+
+    <template id="setTemplate">
+      <div class="set-row">
+        <div class="set-index"></div>
+        <label>
+          <span>kg</span>
+          <input class="set-weight" type="number" min="0" step="0.5" inputmode="decimal" />
+        </label>
+        <label>
+          <span>次数</span>
+          <input class="set-reps" type="number" min="0" step="1" inputmode="numeric" />
+        </label>
+        <label>
+          <span>RIR</span>
+          <select class="set-rir">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <label>
+          <span>休息</span>
+          <input class="set-rest" type="number" min="0" step="5" inputmode="numeric" value="120" />
+        </label>
+        <button class="icon-button remove-set" type="button" title="删除组" aria-label="删除组">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </template>
+
+    <datalist id="exerciseNames"></datalist>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
